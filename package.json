@@ -1,0 +1,104 @@
+{
+  "name": "mudhakker",
+  "version": "1.0.0",
+  "description": "مُذَكِّر — رفيق هادئ لتذكيرك بذكر الله على سطح مكتب Windows",
+  "main": "dist/main/main.cjs",
+  "author": "Mudhakker",
+  "license": "MIT",
+  "private": true,
+  "scripts": {
+    "build:main": "node scripts/build-main.mjs",
+    "build:renderer": "node scripts/clean-renderer.mjs && vite build",
+    "build": "npm run build:main && npm run build:renderer",
+    "typecheck": "tsc --noEmit",
+    "start": "npm run build && electron .",
+    "dev": "npm run build:main && concurrently -k \"vite\" \"wait-on http://localhost:5173 && cross-env VITE_DEV_SERVER_URL=http://localhost:5173 electron .\"",
+    "test:unit": "node --test tests/schedule.test.mjs",
+    "test:e2e": "node tests/e2e.mjs",
+    "pack": "npm run build && electron-builder --win --dir",
+    "dist": "npm run build && electron-builder --win nsis portable",
+    "assets": "python scripts/generate_assets.py"
+  },
+  "devDependencies": {
+    "@fontsource/alexandria": "^5.3.1",
+    "@fontsource/ibm-plex-sans-arabic": "^5.3.1",
+    "@fontsource/tajawal": "^5.3.1",
+    "@types/node": "^24.3.0",
+    "@types/react": "^19.1.12",
+    "@types/react-dom": "^19.1.9",
+    "@vitejs/plugin-react": "^5.0.2",
+    "concurrently": "^9.2.1",
+    "cross-env": "^10.0.0",
+    "electron": "^38.0.0",
+    "electron-builder": "^26.0.12",
+    "esbuild": "^0.25.9",
+    "lucide-react": "^0.544.0",
+    "playwright-core": "^1.55.0",
+    "react": "^19.1.1",
+    "react-dom": "^19.1.1",
+    "sharp": "^0.34.3",
+    "typescript": "^5.9.2",
+    "vite": "^7.1.3",
+    "wait-on": "^8.0.4"
+  },
+  "build": {
+    "appId": "com.mudhakker.app",
+    "productName": "Mudhakker",
+    "copyright": "Copyright © 2026 Mudhakker",
+    "directories": {
+      "output": "release/build",
+      "buildResources": "build"
+    },
+    "files": [
+      "dist/**/*",
+      "package.json"
+    ],
+    "extraResources": [
+      {
+        "from": "resources/tray.png",
+        "to": "tray.png"
+      },
+      {
+        "from": "resources/tray@2x.png",
+        "to": "tray@2x.png"
+      },
+      {
+        "from": "resources/icon.png",
+        "to": "icon.png"
+      },
+      {
+        "from": "resources/icon.ico",
+        "to": "icon.ico"
+      }
+    ],
+    "win": {
+      "target": [
+        {
+          "target": "nsis",
+          "arch": ["x64"]
+        },
+        {
+          "target": "portable",
+          "arch": ["x64"]
+        }
+      ],
+      "icon": "build/icon.ico",
+      "requestedExecutionLevel": "asInvoker"
+    },
+    "nsis": {
+      "oneClick": false,
+      "perMachine": false,
+      "allowToChangeInstallationDirectory": true,
+      "createDesktopShortcut": true,
+      "createStartMenuShortcut": true,
+      "shortcutName": "مُذَكِّر",
+      "uninstallDisplayName": "مُذَكِّر",
+      "deleteAppDataOnUninstall": false,
+      "artifactName": "Mudhakker-Setup-${version}.${ext}",
+      "runAfterFinish": true
+    },
+    "portable": {
+      "artifactName": "Mudhakker-Portable-${version}.${ext}"
+    }
+  }
+}

@@ -1,0 +1,90 @@
+name: Build & Release
+
+on:
+  push:
+    branches: [main]
+    tags: ['v*']
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  verify:
+    name: Type-check & unit tests
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Type-check
+        run: npm run typecheck
+
+      - name: Build bundles
+        run: npm run build
+
+      - name: Unit tests (scheduler & eligibility rules)
+        run: npm run test:unit
+
+  package:
+    name: Package Windows installer & portable
+    needs: verify
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Build installer and portable executable
+        run: npm run dist
+        env:
+          CSC_IDENTITY_AUTO_DISCOVERY: 'false'
+
+      - name: Collect release artifacts
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory -Force -Path release-artifacts | Out-Null
+          Copy-Item release/build/Mudhakker-Setup-*.exe release-artifacts/
+          Copy-Item release/build/Mudhakker-Portable-*.exe release-artifacts/
+          Copy-Item release/build/*.blockmap release-artifacts/ -ErrorAction SilentlyContinue
+          Copy-Item release/build/latest.yml release-artifacts/ -ErrorAction SilentlyContinue
+          Get-FileHash release-artifacts/*.exe -Algorithm SHA256 |
+            ForEach-Object { "$($_.Hash.ToLower())  $(Split-Path $_.Path -Leaf)" } |
+            Set-Content release-artifacts/SHA256SUMS.txt
+          Get-ChildItem release-artifacts
+
+      - name: Upload build artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: mudhakker-windows-x64
+          path: release-artifacts/*
+          if-no-files-found: error
+
+      - name: Publish GitHub Release (tags only)
+        if: startsWith(github.ref, 'refs/tags/v')
+        uses: softprops/action-gh-release@v2
+        with:
+          files: release-artifacts/*
+          generate_release_notes: true
+          body: |
+            ## مُذَكِّر — إصدار Windows
+
+            - **المثبّت:** `Mudhakker-Setup-*.exe` (تثبيت للمستخدم الحالي دون صلاحيات مدير)
+            - **النسخة المحمولة:** `Mudhakker-Portable-*.exe` (تشغيل مباشر دون تثبيت)
+            - بياناتك محفوظة في `%APPDATA%\Mudhakker` ولا يحذفها إلغاء التثبيت.
+            - المثبّت غير موقّع رقميًا؛ قد يظهر تحذير SmartScreen عند أول تشغيل.

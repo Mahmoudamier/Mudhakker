@@ -1,0 +1,25 @@
+# Dependencies
+node_modules/
+
+# Build output
+dist/
+release/build/
+release/dist-output.log
+
+# Release binaries (published via GitHub Releases, not committed)
+release/*.exe
+release/*.exe.blockmap
+release/SHA256SUMS.txt
+
+# Test artifacts
+tests/e2e-output.log
+tests/screenshots/fail-*.png
+
+# Local tooling
+.workbuddy-ai/
+.vscode/
+.idea/
+*.tsbuildinfo
+npm-debug.log*
+Thumbs.db
+Desktop.ini

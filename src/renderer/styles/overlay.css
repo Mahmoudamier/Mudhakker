@@ -1,0 +1,157 @@
+html {
+  background: transparent;
+}
+
+html,
+body.overlay-body {
+  width: 100%;
+  height: 100%;
+  background: transparent !important;
+  overflow: hidden;
+}
+
+.overlay-body #root {
+  width: 100%;
+  height: 100%;
+}
+
+.overlay-root {
+  width: 100%;
+  height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 28px;
+  overflow: hidden;
+}
+
+.overlay-stage {
+  display: flex;
+  justify-content: center;
+  width: 100%;
+  min-width: 0;
+}
+
+.overlay-card-wrap {
+  display: flex;
+  justify-content: center;
+  max-width: 100%;
+}
+
+.overlay-stage .notif-card {
+  display: flex;
+  flex-direction: column;
+}
+
+/* While the renderer measures the card, keep it at its natural size so the window can grow. */
+.overlay-root:not(.is-ready) {
+  align-items: flex-start;
+  justify-content: flex-start;
+}
+.overlay-root:not(.is-ready) .overlay-stage {
+  width: max-content;
+  justify-content: flex-start;
+}
+.overlay-root:not(.is-ready) .overlay-card-wrap {
+  max-width: none;
+}
+.overlay-root:not(.is-ready) .notif-card {
+  max-width: none;
+}
+
+/* Once the window has been sized to the card, clamp to the viewport (long texts scroll inside). */
+.overlay-root.is-ready .overlay-stage .notif-card {
+  max-height: calc(100vh - 56px);
+}
+
+.overlay-stage .notif-body {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow: hidden;
+}
+
+.overlay-stage .notif-text {
+  flex: 0 1 auto;
+  min-height: 0;
+  max-height: 100%;
+  overflow-y: auto;
+  scrollbar-width: thin;
+  scrollbar-color: var(--n-accent-line) transparent;
+}
+
+.overlay-stage .notif-head {
+  flex: none;
+}
+
+/* Entry animations */
+.overlay-stage.enter-slide .notif-card {
+  animation: notif-in-slide 0.32s var(--ease) both;
+}
+.overlay-stage.enter-fade .notif-card {
+  animation: notif-in-fade 0.3s ease both;
+}
+.overlay-stage.enter-scale .notif-card {
+  animation: notif-in-scale 0.3s var(--ease) both;
+}
+
+/* Exit animation (applies to all styles) */
+.overlay-stage.is-leaving .notif-card {
+  animation: notif-out 0.2s ease-in both !important;
+}
+
+@keyframes notif-in-slide {
+  from {
+    opacity: 0;
+    transform: translateY(-16px) scale(0.985);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@keyframes notif-in-fade {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes notif-in-scale {
+  from {
+    opacity: 0;
+    transform: scale(0.93);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+@keyframes notif-out {
+  from {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+  to {
+    opacity: 0;
+    transform: translateY(-10px) scale(0.98);
+  }
+}
+
+@keyframes notif-progress {
+  from {
+    transform: scaleX(1);
+  }
+  to {
+    transform: scaleX(0);
+  }
+}
+
+.notif-progress span {
+  animation-name: notif-progress;
+  animation-timing-function: linear;
+  animation-fill-mode: forwards;
+}

@@ -1,0 +1,469 @@
+/* ═══════════════════════════════════════════════════════════════
+   Notification card (shared by the overlay window and live preview)
+   ═══════════════════════════════════════════════════════════════ */
+.notif-card {
+  position: relative;
+  width: var(--n-width);
+  max-width: 100%;
+  background: var(--n-bg);
+  color: var(--n-text);
+  border: 1px solid var(--n-border);
+  border-radius: var(--n-radius);
+  padding: var(--n-pad);
+  box-shadow: var(--n-shadow);
+  font-family: var(--n-font);
+  overflow: hidden;
+  isolation: isolate;
+  backdrop-filter: blur(22px) saturate(1.15);
+  -webkit-backdrop-filter: blur(22px) saturate(1.15);
+}
+
+.notif-decor {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  background:
+    radial-gradient(120% 100% at 88% -10%, var(--n-accent-glow), transparent 58%),
+    radial-gradient(95% 95% at 8% 112%, rgba(0, 0, 0, 0.18), transparent 62%),
+    repeating-linear-gradient(135deg, transparent 0 22px, var(--n-hairline) 22px 23px);
+}
+
+.notif-hairline {
+  position: absolute;
+  top: 0;
+  right: 14%;
+  left: 14%;
+  height: 1px;
+  z-index: 2;
+  background: linear-gradient(to left, transparent, var(--n-accent-line), transparent);
+  opacity: 0.8;
+  pointer-events: none;
+}
+
+.notif-head {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  min-height: 28px;
+  margin-bottom: 6px;
+}
+
+.notif-head-start {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  min-width: 0;
+}
+
+.notif-brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-family: 'IBM Plex Sans Arabic', sans-serif;
+  font-size: 11.5px;
+  font-weight: 600;
+  color: var(--n-muted);
+  line-height: 1;
+  white-space: nowrap;
+}
+.notif-brand svg {
+  color: var(--n-accent);
+}
+
+.notif-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  height: 24px;
+  padding: 0 9px;
+  border-radius: 99px;
+  background: var(--n-accent-soft);
+  border: 1px solid var(--n-accent-border);
+  color: var(--n-accent);
+  font-family: 'IBM Plex Sans Arabic', sans-serif;
+  font-size: 11px;
+  font-weight: 500;
+  line-height: 1;
+  white-space: nowrap;
+}
+.notif-chip.is-personal {
+  background: rgba(255, 255, 255, 0.06);
+  border-style: dashed;
+}
+
+.notif-close {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  border-radius: 9px;
+  color: var(--n-muted);
+  transition:
+    background 0.15s ease,
+    color 0.15s ease;
+}
+.notif-close:hover {
+  background: rgba(255, 255, 255, 0.09);
+  color: var(--n-text);
+}
+
+.notif-body {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: 9px;
+  padding: 2px 2px 6px;
+  min-height: 0;
+}
+
+.notif-ornament {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  margin: 0 auto 3px;
+}
+.notif-ornament span {
+  display: block;
+  width: 30px;
+  height: 1px;
+}
+.notif-ornament span:first-child {
+  background: linear-gradient(to left, transparent, var(--n-accent-line));
+}
+.notif-ornament span:last-child {
+  background: linear-gradient(to left, var(--n-accent-line), transparent);
+}
+.notif-ornament i {
+  display: block;
+  width: 6px;
+  height: 6px;
+  background: var(--n-accent);
+  transform: rotate(45deg);
+  border-radius: 1px;
+  box-shadow: 0 0 0 3px var(--n-accent-soft);
+}
+
+.notif-text {
+  margin: 0;
+  max-width: 100%;
+  font-family: var(--n-font);
+  font-size: var(--n-size);
+  font-weight: var(--n-weight);
+  line-height: 1.9;
+  letter-spacing: 0;
+  color: var(--n-text);
+  text-align: center;
+  text-wrap: pretty;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  padding-inline: 2px;
+}
+
+.notif-source {
+  display: inline-flex;
+  align-items: flex-start;
+  justify-content: center;
+  gap: 6px;
+  margin: 1px 0 0;
+  max-width: 100%;
+  font-family: 'IBM Plex Sans Arabic', sans-serif;
+  font-size: 12px;
+  font-weight: 400;
+  line-height: 1.7;
+  color: var(--n-muted);
+  text-align: center;
+  text-wrap: balance;
+}
+.notif-source svg {
+  flex: none;
+  margin-top: 3px;
+  color: var(--n-accent);
+  opacity: 0.85;
+}
+
+.notif-progress {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 2px;
+  z-index: 3;
+  background: rgba(255, 255, 255, 0.045);
+  overflow: hidden;
+  pointer-events: none;
+}
+.notif-progress span {
+  display: block;
+  height: 100%;
+  width: 100%;
+  background: linear-gradient(to left, var(--n-accent), var(--n-accent-line));
+  transform-origin: right center;
+  opacity: 0.9;
+}
+.notif-progress span.is-static {
+  opacity: 0.5;
+  width: 62%;
+  margin-inline-start: 38%;
+}
+
+.notif-card.is-preview .notif-text {
+  max-height: 330px;
+  overflow-y: auto;
+  scrollbar-width: thin;
+  scrollbar-color: var(--n-accent-line) transparent;
+}
+
+/* ═══════════════════════════════════════════════════════════════
+   Personal desktop widget card (shared by overlay and preview)
+   ═══════════════════════════════════════════════════════════════ */
+.widget-window {
+  position: relative;
+  width: var(--w-win-w);
+  height: var(--w-win-h);
+  padding: 16px;
+  flex: none;
+}
+
+.widget-card {
+  position: relative;
+  width: var(--w-w);
+  height: var(--w-h);
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  isolation: isolate;
+  border-radius: var(--w-radius);
+  background: var(--w-bg);
+  color: var(--w-text);
+  border: var(--w-border-width) solid var(--w-border);
+  box-shadow: var(--w-shadow);
+  font-family: var(--w-font);
+  backdrop-filter: blur(20px) saturate(1.1);
+  -webkit-backdrop-filter: blur(20px) saturate(1.1);
+}
+
+.widget-decor {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  background:
+    radial-gradient(110% 95% at 88% -8%, var(--w-accent-glow), transparent 58%),
+    radial-gradient(95% 95% at 6% 108%, rgba(0, 0, 0, 0.2), transparent 62%),
+    repeating-linear-gradient(135deg, transparent 0 20px, var(--w-hairline) 20px 21px);
+}
+
+.widget-hairline {
+  position: absolute;
+  top: 0;
+  right: 16%;
+  left: 16%;
+  height: 1px;
+  z-index: 2;
+  background: linear-gradient(to left, transparent, var(--w-accent-line), transparent);
+  opacity: 0.75;
+  pointer-events: none;
+}
+
+.widget-content {
+  position: relative;
+  z-index: 1;
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 8px;
+  padding: var(--w-pad);
+  text-align: var(--w-align);
+}
+
+.widget-window.is-overlay .widget-content {
+  cursor: grab;
+  touch-action: none;
+}
+.widget-window.is-dragging .widget-content {
+  cursor: grabbing;
+}
+
+.widget-topline {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex: none;
+}
+
+.widget-type-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-family: 'IBM Plex Sans Arabic', sans-serif;
+  font-size: 11px;
+  font-weight: 500;
+  color: var(--w-accent);
+  line-height: 1;
+  white-space: nowrap;
+}
+
+.widget-brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-family: 'IBM Plex Sans Arabic', sans-serif;
+  font-size: 10.5px;
+  font-weight: 500;
+  color: var(--w-muted);
+  line-height: 1;
+  white-space: nowrap;
+  opacity: 0.72;
+}
+
+.widget-text {
+  margin: 0;
+  flex: 0 1 auto;
+  min-height: 0;
+  max-height: 100%;
+  overflow-y: auto;
+  scrollbar-width: none;
+  font-family: var(--w-font);
+  font-size: var(--w-size);
+  font-weight: var(--w-weight);
+  line-height: 1.85;
+  color: var(--w-text);
+  text-align: var(--w-align);
+  text-wrap: pretty;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  padding-inline: 2px;
+}
+.widget-text::-webkit-scrollbar {
+  display: none;
+}
+
+.widget-source {
+  margin: 0;
+  flex: none;
+  font-family: 'IBM Plex Sans Arabic', sans-serif;
+  font-size: 11.5px;
+  font-weight: 400;
+  line-height: 1.6;
+  color: var(--w-muted);
+  text-align: var(--w-align);
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+
+.widget-card.is-compact .widget-content {
+  padding: calc(var(--w-pad) * 0.7 + 4px);
+  justify-content: center;
+}
+.widget-card.is-compact .widget-text {
+  line-height: 1.8;
+}
+
+.widget-empty {
+  position: relative;
+  z-index: 1;
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  gap: 6px;
+  padding: var(--w-pad);
+  font-family: 'IBM Plex Sans Arabic', sans-serif;
+}
+.widget-empty-icon {
+  width: 42px;
+  height: 42px;
+  border-radius: 14px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--w-accent-soft);
+  color: var(--w-accent);
+  margin-bottom: 4px;
+}
+.widget-empty-title {
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--w-text);
+}
+.widget-empty-desc {
+  font-size: 12px;
+  color: var(--w-muted);
+  line-height: 1.7;
+}
+
+.widget-toolbar {
+  position: absolute;
+  top: 10px;
+  left: 50%;
+  z-index: 20;
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  padding: 4px;
+  border-radius: 12px;
+  background: rgba(12, 14, 17, 0.88);
+  border: 1px solid rgba(255, 255, 255, 0.13);
+  box-shadow: 0 10px 24px rgba(0, 0, 0, 0.42);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  opacity: 0;
+  pointer-events: none;
+  transform: translateX(-50%) translateY(-4px);
+  transition:
+    opacity 0.18s ease,
+    transform 0.18s var(--ease);
+}
+
+.widget-window.is-overlay .widget-card:hover .widget-toolbar,
+.widget-window.is-dragging .widget-toolbar {
+  opacity: 1;
+  pointer-events: auto;
+  transform: translateX(-50%) translateY(0);
+}
+
+.widget-toolbar button {
+  width: 28px;
+  height: 28px;
+  border-radius: 8px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  color: #d6d8d2;
+  transition:
+    background 0.14s ease,
+    color 0.14s ease;
+}
+.widget-toolbar button:hover:not(:disabled) {
+  background: rgba(255, 255, 255, 0.1);
+  color: #ffffff;
+}
+.widget-toolbar button.is-active {
+  color: #bcc193;
+  background: rgba(163, 167, 122, 0.2);
+}
+.widget-toolbar button:disabled {
+  opacity: 0.35;
+}
+.widget-toolbar-sep {
+  width: 1px;
+  height: 16px;
+  background: rgba(255, 255, 255, 0.13);
+  margin: 0 2px;
+}
